@@ -53,10 +53,7 @@ const works = await getCollection("works");
         {works.map((work) => (
           <article class={card}>
             <h2 class={listTitle}>
-              <a
-                href={`/works/${work.id}/`}
-                class:list={[link(), focused]}
-              >
+              <a href={`/works/${work.id}/`} class:list={[link(), focused]}>
                 {work.data.title}
               </a>
             </h2>
