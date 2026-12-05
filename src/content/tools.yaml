@@ -13,13 +13,6 @@
   comments:
     - Rust製の最強エディタ
 
-- id: fx
-  name: "@vercel-labs/fx"
-  type: Coding Agent
-  url: https://fx.sh/
-  comments:
-    - Zig製コーディングエージェント
-
 - id: claude-code
   name: Claude Code
   type: Coding Agent
@@ -27,12 +20,19 @@
   comments:
     - 言わずと知れたエージェント
 
+- id: pstack
+  name: pstack
+  type: Coding Herness
+  url: https://x.com/poteto/article/2094457600259842065
+  comments:
+    - ハーネス作りに時間をかけるのはもったいない。
+
 - id: cloudflare-workers
   name: Cloudflare Workers
   type: Platform
   url: https://developers.cloudflare.com/workers/
   comments:
-    - 安い
+    - 安い。というかタダみたいなもん
 
 - id: vivaldi
   name: Vivaldi
@@ -40,6 +40,13 @@
   url: https://vivaldi.com
   comments:
     - パワフルでプライベートなブラウザ
+
+- id: yab
+  name: Yab
+  type: Browser
+  url: https://yetanotherbrowser.com
+  comments:
+    - Yet Another Browser。Arcの後継？
 
 - id: tinycast
   name: Tinycast
@@ -53,14 +60,14 @@
   type: Terminal
   url: https://www.superlogical.com/rex
   comments:
-    - 新進気鋭のターミナル
+    - 新進気鋭のターミナルマルチプレクサ
 
 - id: linear
   name: Linear
   type: Issue Tracker
   url: https://linear.app
   comments:
-    - AIと一緒にタスクを追跡するのに使っている
+    - AIと一緒にタスクを追跡するのに使っている。Linear Documentは神です。
 
 - id: things-3
   name: Things 3
