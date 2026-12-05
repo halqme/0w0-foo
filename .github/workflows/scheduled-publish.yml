@@ -18,6 +18,8 @@ jobs:
         with:
           bun-version-file: package.json
       - id: due
+        env:
+          PUBLISH_STATE_URL: ${{ vars.PUBLISH_STATE_URL }}
         run: bun run publish:check
       - if: steps.due.outputs.deploy == 'true'
         env:

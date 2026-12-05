@@ -5,7 +5,7 @@ export default defineConfig({
   worker: {
     name: "0w0-foo",
     compatibilityDate: "2026-05-10",
-    workersDev: false,
+    workersDev: true,
     previewUrls: false,
     observability: {
       enabled: false,

@@ -9,7 +9,11 @@ import {
   scheduledPostFromMarkdown,
 } from "../src/lib/publish";
 
-const PUBLISH_STATE_URL = "https://0w0.foo/publish.json";
+// Read from workers.dev: Cloudflare's zone security on 0w0.foo blocks GitHub Actions.
+const PUBLISH_STATE_URL = process.env.PUBLISH_STATE_URL;
+if (!PUBLISH_STATE_URL) {
+  throw new Error("PUBLISH_STATE_URL is unset");
+}
 
 const directory = join(process.cwd(), "src/content/blog");
 const files = (await readdir(directory, { recursive: true })).filter((file) =>
