@@ -64,7 +64,7 @@
   source: https://www.pfudirect.jp/view/item/000000001156?category_page_id=hhkb-pro
   category: keyboard
   description:
-    - 配列が素晴しい。過不足がなく、最高。やや重い。
+    - 配列が素晴しい。過不足がなく、最高。やや重い。押下圧もやや重め。
 
 - id: jezailfunder-cornix-lp
   title: Cornix LP
@@ -73,7 +73,7 @@
   source: https://jezailfunder.jp/products/cornix-lp-keyboard?variant=52489729933619
   category: keyboard
   description:
-    - 名作と謳われた分割キーボード。程よい重み。
+    - 名作と謳われた分割キーボード。程よい重み。押下圧は軽い。
 
 ## Gadget
 
@@ -139,3 +139,23 @@
   category: gadget
   description:
     - スマートハブ機器。Apple HomeKitと相性が良い。けっこう軽い。
+
+- id: fiklik-origami-gadget-case
+  title: ORIGAMI ガジェットケース
+  image: ./things/fiklik-origami-gadget-case.webp
+  maker: Fiklik
+  source: https://amzn.asia/d/04C4m1Zj
+  category: gadget
+  description:
+    - パコパコ開けるガジェットケース。
+    - スペースを取るように見えるが、自律するのでフットプリントは思いの外小さくできる。
+    - 雰囲気よりは軽め。
+
+- id: belkin-3-in-1-foldable-magnetic-charger-with-qi2-25w
+  title: 3-in-1 Foldable Magnatic Charger with Qi2 25W
+  image: ./things/belkin-3-in-1-foldable-magnetic-charger-with-qi2-25w.webp
+  maker: Belkin
+  source: https://www.belkin.com/jp/p/3-in-1-foldable-magnetic-charger-with-qi2-25w/WIZ036dqWH.html
+  category: gadget
+  description:
+    - MagSafeチャージャ。結構軽いがコイル泣きすることがある.
