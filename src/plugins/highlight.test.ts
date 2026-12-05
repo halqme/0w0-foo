@@ -48,6 +48,7 @@ describe("markdown code highlighting", () => {
     expect(code).toContain(
       '<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8" data-language="ts"><code tabindex="0">',
     );
+    expect(code).not.toContain("data-single-line");
     expect(code).toContain('<span style="color:#f97583">const </span>');
     expect(code).toContain("&lt;b&gt;");
     expect(code).not.toContain("<b>");

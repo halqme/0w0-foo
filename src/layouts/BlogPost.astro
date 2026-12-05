@@ -332,13 +332,31 @@ const ogImage = `/ogp/${slug}.png`;
 
   .post-content :global(pre) {
     border-radius: 0;
+    padding-inline-end: 4.5rem;
     overflow: hidden;
   }
 
-  /* Scrolling the pre would move the end padding, and the line would pass under the copy button. */
+  /* Scrolling the pre would move this padding, and the line would pass under the copy button. */
   .post-content :global(pre code) {
     display: block;
     overflow-x: auto;
+    /* The bar paints the bottom of this box. Keep it off the glyphs. */
+    padding-bottom: var(--spacing-3);
+    scrollbar-width: thin;
+    scrollbar-color: var(--colors-muted) transparent;
+  }
+
+  .post-content :global(pre code)::-webkit-scrollbar {
+    height: var(--spacing-2);
+  }
+
+  .post-content :global(pre code)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .post-content :global(pre code)::-webkit-scrollbar-thumb {
+    background: var(--colors-muted);
+    border-radius: var(--radii-full);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -353,19 +371,12 @@ const ogImage = `/ogp/${slug}.png`;
       opacity: 1;
       pointer-events: auto;
     }
-
-    /* A hidden button needs no gutter. A permanent one clips a one-line fence. */
-    .post-content :global(.code-block-wrapper:hover pre),
-    .post-content :global(.code-block-wrapper:focus-within pre) {
-      padding-inline-end: 4.5rem;
-    }
   }
 
   /* A one-line block is shorter than the 40px target placed 8px from the top. */
   @media (hover: none), (pointer: coarse) {
     .post-content :global(pre) {
       min-height: calc(var(--spacing-2) + var(--sizes-10) + var(--spacing-2));
-      padding-inline-end: 4.5rem;
     }
 
     .post-content :global(.code-copy-button) {
