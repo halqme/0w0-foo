@@ -6,9 +6,14 @@ import { pandacss } from "@pandacss/vite";
 import { createHeadingMarkPlugin } from "./src/plugins/heading-mark";
 import { createHighlightPlugin } from "./src/plugins/highlight";
 import { createLinkCardPlugin } from "./src/plugins/link-card";
+import { createTweetPlugin } from "./src/plugins/tweet";
+import { findBlogTweetIds, prepareTweets } from "./src/lib/tweet";
 import { findBlogLinkUrls, prepareLinkCards } from "./src/lib/link-card-build";
 
-const cards = await prepareLinkCards(findBlogLinkUrls());
+const [cards, tweets] = await Promise.all([
+  prepareLinkCards(findBlogLinkUrls()),
+  prepareTweets(findBlogTweetIds()),
+]);
 
 export default defineConfig({
   fonts: [
@@ -44,6 +49,7 @@ export default defineConfig({
         createHeadingMarkPlugin(),
         createHighlightPlugin(),
         createLinkCardPlugin(cards),
+        createTweetPlugin(tweets),
       ],
     }),
   },
