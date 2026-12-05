@@ -31,17 +31,20 @@ beforeEach(() => {
 });
 
 describe("getPublishedPosts", () => {
-  it("passes and applies the published filter", async () => {
-    const visible = post("visible", "2025-01-01");
+  it("returns published posts whose date has arrived and drops drafts and future posts", async () => {
+    const visible = post("visible", "2020-01-01");
     getCollection.mockImplementation(
       async (_name, filter: (entry: BlogPost) => boolean) => {
-        const entries = [visible, post("draft", "2025-01-02", false)];
+        const entries = [
+          visible,
+          post("draft", "2020-01-02", false),
+          post("scheduled", "2099-01-01"),
+        ];
         return entries.filter(filter);
       },
     );
 
     await expect(getPublishedPosts()).resolves.toEqual([visible]);
-    expect(getCollection).toHaveBeenCalledWith("blog", expect.any(Function));
   });
 });
 

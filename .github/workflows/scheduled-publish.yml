@@ -1,0 +1,42 @@
+name: Scheduled publish
+
+on:
+  schedule:
+    - cron: "10 0 * * *"
+      timezone: "Asia/Tokyo"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - id: due
+        run: bun run publish:check
+      - if: steps.due.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_DEPLOY_HOOK_URL}" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK_URL is unset"
+            exit 1
+          fi
+          body="$(mktemp)"
+          if ! status="$(curl --proto '=https' --silent --output "$body" --write-out '%{http_code}' --request POST --url "$CLOUDFLARE_DEPLOY_HOOK_URL")"; then
+            echo "Deploy hook request failed before a response"
+            exit 1
+          fi
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Deploy hook failed with HTTP ${status}"
+            cat "$body"
+            exit 1
+          fi
+          echo "Deploy hook accepted"
+          cat "$body"

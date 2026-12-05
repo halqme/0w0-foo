@@ -1,7 +1,8 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { isLivePost } from "./publish";
 
-export async function getPublishedPosts() {
-  return getCollection("blog", ({ data }) => data.published);
+export async function getPublishedPosts(now = new Date()) {
+  return getCollection("blog", ({ data }) => isLivePost(data, now));
 }
 
 export function sortPostsNewestFirst(posts: CollectionEntry<"blog">[]) {

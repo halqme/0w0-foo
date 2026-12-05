@@ -7,6 +7,7 @@
     "build:cloudflare": "bun run build && cf-wrangler build",
     "preview": "astro preview",
     "deploy": "bun run build:cloudflare && cf deploy --prebuilt",
+    "publish:check": "bun scripts/scheduled-publish-check.ts",
     "astro": "astro",
     "check": "vp check && vp run format:astro:check",
     "check:astro": "astro check",
