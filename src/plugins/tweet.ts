@@ -21,7 +21,27 @@ const dateFormat = new Intl.DateTimeFormat("ja-JP", {
 });
 
 function renderTweet(tweet: TweetData): Element {
-  return h("blockquote", { className: [tweetClasses.card] }, [
+  return h("blockquote", { className: [tweetClasses.card], cite: tweet.url }, [
+    h("div", { className: [tweetClasses.header] }, [
+      ...(tweet.avatar
+        ? [
+            h("img", {
+              alt: "",
+              className: [tweetClasses.avatar],
+              loading: "lazy",
+              width: 36,
+              height: 36,
+              src: tweet.avatar,
+            }),
+          ]
+        : []),
+      h("p", { className: [tweetClasses.identity] }, [
+        h("span", { className: [tweetClasses.author] }, [text(tweet.name)]),
+        h("span", { className: [tweetClasses.handle] }, [
+          text(`@${tweet.screenName}`),
+        ]),
+      ]),
+    ]),
     h(
       "p",
       { className: [tweetClasses.text] },
@@ -32,13 +52,12 @@ function renderTweet(tweet: TweetData): Element {
       ),
     ),
     h("p", { className: [tweetClasses.meta] }, [
-      h("span", { className: [tweetClasses.author] }, [text(tweet.name)]),
-      text(` @${tweet.screenName} · `),
       h("a", { href: tweet.url }, [
         h("time", { dateTime: tweet.createdAt }, [
           text(dateFormat.format(new Date(tweet.createdAt))),
         ]),
       ]),
+      text(" · X"),
     ]),
   ]);
 }
@@ -67,6 +86,13 @@ export function createTweetPlugin(tweets: Record<string, TweetData>) {
         const id = tweetId(href);
         if (!id) return;
         const tweet = tweets[id];
+        if (tweet?.avatar) {
+          // Satteri's image-marker runs after this plugin and delegates to Astro getImage().
+          const astro = ctx.data.astro as
+            | { localImagePaths: Set<string> }
+            | undefined;
+          astro?.localImagePaths.add(tweet.avatar);
+        }
         ctx.replaceNode(
           node,
           tweet
@@ -75,6 +101,6 @@ export function createTweetPlugin(tweets: Record<string, TweetData>) {
         );
       },
     },
-    name: `tweet-v1-${digest}`,
+    name: `tweet-v3-${digest}`,
   });
 }

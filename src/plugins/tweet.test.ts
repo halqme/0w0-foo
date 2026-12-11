@@ -48,6 +48,19 @@ describe("tweet embeds in Markdown", () => {
     expect(code).not.toContain("<script");
   });
 
+  it("serves the author's avatar from the site through Astro's image pipeline", async () => {
+    const avatar = "/.astro/link-card-images/avatar.png";
+    const processor = await createSatteriMarkdownProcessor({
+      syntaxHighlight: false,
+      hastPlugins: [createTweetPlugin({ "123": { ...tweet, avatar } })],
+    });
+    const result = await processor.render(`@[tweet](${href})`);
+    expect(result.metadata.localImagePaths).toEqual([avatar]);
+    expect(result.code).toContain("__ASTRO_IMAGE_");
+    expect(result.code).not.toContain("twimg.com");
+    expect((await render(`@[tweet](${href})`)).includes("<img")).toBe(false);
+  });
+
   it("falls back to a link when the tweet could not be fetched", async () => {
     const code = await render(`@[tweet](${href})`, {});
     expect(code).toContain(`<a href="${href}">${href}</a>`);

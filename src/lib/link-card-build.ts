@@ -54,6 +54,31 @@ export function getLinkCardPreview(
   return preview;
 }
 
+/** Downloads a public raster image into `directory` and returns its local import path. */
+export async function storeImage(
+  value: string,
+  directory = join(process.cwd(), ".astro/link-card-images"),
+): Promise<string> {
+  await mkdir(directory, { recursive: true });
+  const image = await fetchPublicHttps(value, {
+    maxBytes: 8 * 1024 * 1024,
+  });
+  const metadata = await sharp(image.body, {
+    limitInputPixels: 40_000_000,
+  }).metadata();
+  if (
+    !["jpeg", "png", "webp", "gif", "avif"].includes(metadata.format ?? "") ||
+    !metadata.width ||
+    !metadata.height ||
+    metadata.width * metadata.height > 40_000_000
+  )
+    throw new Error("Not a supported raster image");
+  const hash = createHash("sha256").update(image.body).digest("hex");
+  const filename = `${hash}.${metadata.format}`;
+  await writeFile(join(directory, filename), image.body);
+  return `/.astro/link-card-images/${filename}`;
+}
+
 export async function prepareLinkCards(
   urls: string[],
   directory = join(process.cwd(), ".astro/link-card-images"),
@@ -63,27 +88,7 @@ export async function prepareLinkCards(
   const resolveImage = (value: string) => {
     let promise = imageCache.get(value);
     if (!promise) {
-      promise = (async () => {
-        const image = await fetchPublicHttps(value, {
-          maxBytes: 8 * 1024 * 1024,
-        });
-        const metadata = await sharp(image.body, {
-          limitInputPixels: 40_000_000,
-        }).metadata();
-        if (
-          !["jpeg", "png", "webp", "gif", "avif"].includes(
-            metadata.format ?? "",
-          ) ||
-          !metadata.width ||
-          !metadata.height ||
-          metadata.width * metadata.height > 40_000_000
-        )
-          throw new Error("Not a supported raster image");
-        const hash = createHash("sha256").update(image.body).digest("hex");
-        const filename = `${hash}.${metadata.format}`;
-        await writeFile(join(directory, filename), image.body);
-        return `/.astro/link-card-images/${filename}`;
-      })();
+      promise = storeImage(value, directory);
       imageCache.set(value, promise);
     }
     return promise;
@@ -93,6 +98,7 @@ export async function prepareLinkCards(
       const page = await fetchPublicHttps(url, { maxBytes: 4 * 1024 * 1024 });
       if (!page.contentType.includes("text/html")) return { image: "" };
       const { result } = await ogs({ html: page.body.toString("utf-8") });
+      const title = (result.ogTitle ?? result.twitterTitle ?? "").trim();
       const candidates = [
         ...(result.ogImage ?? []),
         ...(result.twitterImage ?? []),
@@ -102,7 +108,7 @@ export async function prepareLinkCards(
           const image = new URL(candidate.url, page.url);
           const pathname = image.pathname.toLowerCase();
           if (pathname.endsWith(".svg") || pathname.includes("badge")) continue;
-          return { image: await resolveImage(image.href) };
+          return { image: await resolveImage(image.href), title };
         } catch {
           // Try the next advertised image when a candidate is unavailable or unsafe.
         }

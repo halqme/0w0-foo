@@ -1,6 +1,8 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { storeImage } from "./link-card-build";
+
 export interface TweetPart {
   text: string;
   href?: string;
@@ -12,6 +14,8 @@ export interface TweetData {
   screenName: string;
   createdAt: string;
   parts: TweetPart[];
+  /** Local import path of the author's profile image, when it could be stored. */
+  avatar?: string;
 }
 
 const TWEET_URL =
@@ -46,7 +50,11 @@ interface SyndicationTweet {
   text: string;
   created_at: string;
   display_text_range: [number, number];
-  user: { name: string; screen_name: string };
+  user: {
+    name: string;
+    screen_name: string;
+    profile_image_url_https?: string;
+  };
   entities?: {
     urls?: {
       indices: [number, number];
@@ -111,6 +119,17 @@ function syndicationToken(id: string): string {
   return ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
 }
 
+async function storeAvatar(raw: SyndicationTweet): Promise<string> {
+  const url = raw.user.profile_image_url_https;
+  if (!url) return "";
+  try {
+    // `_normal` is 48px. `_bigger` (73px) stays sharp at 2x the 36px display size.
+    return await storeImage(url.replace(/_normal(\.\w+)$/, "_bigger$1"));
+  } catch {
+    return "";
+  }
+}
+
 export async function prepareTweets(
   ids: string[],
 ): Promise<Record<string, TweetData>> {
@@ -122,7 +141,8 @@ export async function prepareTweets(
           { signal: AbortSignal.timeout(5_000) },
         );
         if (!response.ok) throw new Error(`Tweet ${id}: ${response.status}`);
-        return [id, parseTweet(await response.json())];
+        const raw: SyndicationTweet = await response.json();
+        return [id, { ...parseTweet(raw), avatar: await storeAvatar(raw) }];
       } catch {
         // A missing tweet falls back to a plain link instead of failing the build.
         return undefined;

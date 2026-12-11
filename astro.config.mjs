@@ -6,6 +6,10 @@ import { pandacss } from "@pandacss/vite";
 import { createHeadingMarkPlugin } from "./src/plugins/heading-mark";
 import { createHighlightPlugin } from "./src/plugins/highlight";
 import { createLinkCardPlugin } from "./src/plugins/link-card";
+import { createSlidesEmbedPlugin } from "./src/plugins/slides-embed";
+import { createDetailsPlugin } from "./src/plugins/details";
+import { createCalloutPlugin } from "./src/plugins/callout";
+import { slides } from "./src/integrations/slides";
 import { createTweetPlugin } from "./src/plugins/tweet";
 import { findBlogTweetIds, prepareTweets } from "./src/lib/tweet";
 import { findBlogLinkUrls, prepareLinkCards } from "./src/lib/link-card-build";
@@ -39,7 +43,7 @@ export default defineConfig({
   vite: {
     plugins: [pandacss({ transform: true })],
   },
-  integrations: [sitemap(), mdx()],
+  integrations: [sitemap(), mdx(), slides()],
   markdown: {
     // Shiki stays off. createHighlightPlugin renders fences with @pierre/highlights.
     syntaxHighlight: false,
@@ -50,11 +54,14 @@ export default defineConfig({
         createHighlightPlugin(),
         createLinkCardPlugin(cards),
         createTweetPlugin(tweets),
+        createSlidesEmbedPlugin(),
+        createDetailsPlugin(),
+        createCalloutPlugin(),
       ],
     }),
   },
   site: "https://0w0.foo",
-  trailingSlash: "always",
+  trailingSlash: "ignore",
   build: {
     format: "directory",
   },

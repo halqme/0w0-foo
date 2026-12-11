@@ -32,7 +32,7 @@ Generative UI の基本的な仕組みは、端折って言ってしまえば、
 
 この記事では、なぜこの構成を試したのかを整理し、Orbit の仕組みと、使ってみて何が嬉しかったのかを紹介します。
 
-> details vercel-labs/fx について……
+> [!DETAILS] vercel-labs/fx について……
 > Vercel Labs の Zig 製エージェントです。
 > なんかめっちゃ良いけどあんま流行ってない気がします。
 > 最近はPiからFxに浮気しています。

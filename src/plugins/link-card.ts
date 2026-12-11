@@ -74,44 +74,51 @@ export function createLinkCardPlugin(cards: Record<string, LinkCardData>) {
         if (!isBareUrlLink(linkNode, ctx)) return;
 
         if (!URL.canParse(href)) return;
-        const image = (cards[href] ?? cards[new URL(href).href])?.image;
-        if (!image) return;
+        const card = cards[href] ?? cards[new URL(href).href];
+        if (!card?.image) return;
 
         // Satteri's image-marker runs after this plugin and delegates to Astro getImage().
         const astro = ctx.data.astro as
           | { localImagePaths: Set<string> }
           | undefined;
-        astro?.localImagePaths.add(image);
+        astro?.localImagePaths.add(card.image);
 
+        const host = new URL(href).host.replace(/^www\./, "");
         ctx.replaceNode(
           node,
-          createElement(
-            "a",
-            {
-              className: [linkCardClasses.card],
-              href,
-              ariaLabel: href,
-            },
-            [
-              createElement(
-                "span",
-                { className: [linkCardClasses.imageContainer] },
-                [
-                  createElement("img", {
-                    alt: "",
-                    className: [linkCardClasses.image],
-                    loading: "lazy",
-                    width: 1200,
-                    height: 630,
-                    src: image,
-                  }),
-                ],
-              ),
-            ],
-          ),
+          createElement("a", { className: [linkCardClasses.card], href }, [
+            createElement(
+              "span",
+              { className: [linkCardClasses.imageContainer] },
+              [
+                createElement("img", {
+                  alt: "",
+                  className: [linkCardClasses.image],
+                  loading: "lazy",
+                  width: 1200,
+                  height: 630,
+                  src: card.image,
+                }),
+              ],
+            ),
+            createElement("span", { className: [linkCardClasses.body] }, [
+              ...(card.title
+                ? [
+                    createElement(
+                      "span",
+                      { className: [linkCardClasses.title] },
+                      [{ type: "text", value: card.title }],
+                    ),
+                  ]
+                : []),
+              createElement("span", { className: [linkCardClasses.host] }, [
+                { type: "text", value: host },
+              ]),
+            ]),
+          ]),
         );
       },
     },
-    name: `link-card-local-images-v1-${digest}`,
+    name: `link-card-local-images-v2-${digest}`,
   });
 }

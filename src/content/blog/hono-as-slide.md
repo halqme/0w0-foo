@@ -43,6 +43,10 @@ JSXの配信と言えばやはりHono。`hono/jsx` でスライドが描けた�
 
 というわけで作ってみました。 Hono製スライドフレームワーク、Hinoteです。
 
+この記事の要点も、Hinoteでスライドにしました。
+
+@[slides](/slides/hono-as-slide/ "なんと、Honoでつくるプレゼンテーション")
+
 ```tsx
 import { Hinote } from "hinote";
 
@@ -73,10 +77,10 @@ export default app;
 もうほぼHonoです。
 hinote cli はrolldownを内包し、 hinote dev deck.tsx でのスライドの立ち上げ、プレゼンタービューの表示などをサポートしますが、実際には bun runなどの他のバンドラ経由でもスライドの立ち上げは可能ですし、静的なスライドのみの公開を目的とするならば @hinotejs/core のみを依存として自前のバンドラを利用して自身のHonoアプリに `app.route("/", deck);` の形で登録して公開することも可能です。そのくらい単なるHonoの拡張でしかありません。Honoすげえ。
 
-リポジトリ > [halqme/hinote](https://github.com/halqme/hinote)
+https://github.com/halqme/hinote
 
-> details バージョンについて……
-> この記事は npm の `hinote@0.6.0` に合わせています。`@hinotejs/core` などへのパッケージ分割も、このバージョンで公開されています。
+> [!DETAILS] バージョンについて……
+> この記事は npm の `hinote@0.8.1` に合わせています。`@hinotejs/core` などへのパッケージ分割は 0.6.0 で公開されています。
 
 以下、Hinoteの中身をざっと紹介しつつ、Honoのどこがすごいのかを語っていきます。
 
@@ -85,7 +89,7 @@ hinote cli はrolldownを内包し、 hinote dev deck.tsx でのスライドの�
 ガチです。Hinoteクラスは以下のようになっています。
 
 ```ts
-export class Hinote<Doc extends DocumentOptions = never> extends Hono {
+export class Hinote<E extends HinoteEnv = {}> extends Hono<E> {
   readonly kind = "deck";
   // ...
 }
@@ -123,7 +127,7 @@ CSS Cascade Layerのおかげで、テーマやトランジション、CSSもネ
 スライドの本体は `hono/jsx` のJSXそのものなので、asyncな関数も書けます。
 ファイルを読んだり、APIを叩いたりした結果をそのままスライドにできます。
 
-## 例の厄介な要件も、Honoの標準装備でいける
+## 例の厄介な要件も、Honoでいける
 
 さて、最初に「厄介」と言っていた、複数ウィンドウの同期です。
 発表者ビューでスライドを送ったら観客側も進んでほしいし、レーザーポインタも映ってほしい。
@@ -132,7 +136,7 @@ CSS Cascade Layerのおかげで、テーマやトランジション、CSSもネ
 
 ```ts
 this.get("/_hinote/events", disableSSG(), (c) => {
-  if (!this.presenter && !this.live) return c.notFound();
+  if (!c.var.presenter && !this.live) return c.notFound();
   const id = c.req.query("id") ?? crypto.randomUUID();
   const channel = c.req.query("channel") ?? "";
   return streamSSE(c, async (stream) => {
@@ -146,7 +150,7 @@ this.get("/_hinote/events", disableSSG(), (c) => {
 
 this.post(
   "/_hinote/sync",
-  (c, next) => (this.presenter ? next() : c.notFound()),
+  (c, next) => (c.var.presenter ? next() : c.notFound()),
   bodyLimit({ maxSize: MAX_MESSAGE_BYTES, onError: (c) => c.body(null, 413) }),
   validator("json", (body: unknown, c) =>
     isSyncPost(body) ? body : c.body(null, 400),
@@ -173,16 +177,18 @@ POSTのほうは `hono/body-limit` でサイズを絞って、`hono/validator` �
 静的サイトとして書き出す `hinote build` の中身はこうです。
 
 ```ts
-const result = await toSSG(deck, { mkdir, writeFile }, { dir: outDir });
+const app = new Hono();
+app.route("/", deck);
+const result = await toSSG(app, { mkdir, writeFile }, { dir: outDir });
 ```
 
-デッキがHonoアプリなので、`hono/ssg` をつかえば全ルートを叩いて `1.html`, `2.html`, … を書き出してくれます。
+デッキがHonoアプリなので、`hono/ssg` をつかえば全ルートを叩いて `1.html`, `2.html`, … を書き出してくれます。`document: { trailingSlash: true }` にすると、ルートが `/2/` になるので `2/index.html` で書き出されます。ファイルの形を決めているのも `hono/ssg` です。
 SSEのルートみたいにSSR特有のものはもちろん `disableSSG()` で除外しています。この作法も完全にHonoのままです。
 
 さらに、ハンドラの中で `isSSGContext(c)` を見て、SSGで書き出されるときは同期の方式を `BroadcastChannel` に切り替えています。静的ホストにはSSEを担ってくれるサーバーがいないので、同じブラウザのウィンドウ同士で直接やり取りしてもらえばいいですね。
 
 ```ts
-const sync: Sync | undefined = this.presenter
+const sync: Sync | undefined = c.var.presenter
   ? isSSGContext(c)
     ? "broadcast"
     : "server"
@@ -192,6 +198,10 @@ const sync: Sync | undefined = this.presenter
 ```
 
 同じルート定義から、サーバーで動かすときと静的に書き出すときで振る舞いを変えられる。
+発表者ビューのページは `HINOTE_PRESENTER=1 hinote build` のように環境変数を付けて書き出したときだけ作られます。上のスライドもこうして書き出しているので、同じブラウザで開いたタブ同士が同期します。
+
+![ピクチャーインピクチャーで開いたスライドと記事に埋め込んだスライドが、同じ7枚目を表示している。片方で押したリアクションの炎の絵文字が、両方のウィンドウに飛んでいる。](./assets/60EC59D5-61C3-4FDB-8E48-099A3F5FF2FA.png)
+
 ほかにも `hinote build --single` で全スライド入りのHTML1枚にもできます。
 
 ## スライドごとにミドルウェアが効く
@@ -273,23 +283,26 @@ app.slide(<Math tex="\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}" />);
 ```tsx
 // components/poll.client.tsx
 /** @jsxImportSource hono/jsx/dom */
-import { clientModule } from "hinote";
-import { render } from "hono/jsx/dom";
+import { clientModule, renderInto } from "hinote";
+import { signal } from "hono/jsx/signal";
 
 export default clientModule(import.meta.url, (hinote) => {
-  hinote.mount(".poll", (slot) => {
-    render(
-      <button onClick={() => hinote.send("poll:vote", "a")}>A</button>,
-      slot,
-    );
+  const votes = signal(0);
+  hinote.on("poll:vote", () => {
+    votes.value++;
   });
+
+  const Poll = () => (
+    <button onClick={() => hinote.send("poll:vote")}>Vote ({votes})</button>
+  );
+  hinote.mount(".poll", (slot) => renderInto(<Poll />, slot));
 });
 ```
 
 厳密にはサーバーで描いたHTMLをハイドレートするのではなく、スライドの中の要素に後からマウントする形です。
 サーバーはこのモジュールを読み込んでURLを知るだけで、`setup` はそのモジュールを使う最初のスライドが表示されたときに、ページ内で1回だけ走ります。バンドルはCLIがRolldownでやってくれます。
 
-こっちは `hono/jsx/dom` で書けます。サーバーもブラウザもHonoのJSXで書けるのはガチで嬉しいですね。
+こっちは `hono/jsx/dom` で書けます。状態は `hono/jsx/signal` のsignalに置けば、変わったところだけ描き直されます。サーバーもブラウザもHonoのJSXで書けるのはガチで嬉しいですね。
 
 ## おわりに
 

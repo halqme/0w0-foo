@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import { createLinkCardPlugin } from "./link-card";
+import type { LinkCardData } from "../lib/link-card";
 
 const href = "https://example.test/article";
 const image = "/.astro/link-card-images/hero.png";
 
 async function render(
   source: string,
-  cards: Record<string, { image: string }> = { [href]: { image } },
+  cards: Record<string, LinkCardData> = { [href]: { image } },
 ) {
   const processor = await createSatteriMarkdownProcessor({
     syntaxHighlight: false,
@@ -32,10 +33,19 @@ describe("link cards in Markdown", () => {
     const result = await render(href);
     expect(result.metadata.localImagePaths).toEqual([image]);
     expect(result.code).toContain(`href="${href}"`);
-    expect(result.code).toContain(`aria-label="${href}"`);
+    expect(result.code).not.toContain("aria-label");
+    expect(result.code).toContain(">example.test</span>");
     expect(result.code).toContain("__ASTRO_IMAGE_");
     expect(result.code).toContain("1200");
     expect(result.code).toContain("630");
+  });
+
+  it("names the card with the page title and host shown under the image", async () => {
+    const result = await render(href, {
+      [href]: { image, title: "An <article>" },
+    });
+    expect(result.code).toContain(">An &lt;article&gt;</span>");
+    expect(result.code).toContain(">example.test</span>");
   });
 
   it("matches canonical URL keys without changing the destination link", async () => {

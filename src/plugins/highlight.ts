@@ -11,7 +11,7 @@ const textDecoder = new TextDecoder();
 
 // #6a737d is 3.05:1 on this theme's #24292e background. Keep #8b949e (4.77:1).
 const readableComment = { color: "#8b949e" };
-const codeTheme: Theme = {
+export const codeTheme: Theme = {
   ...githubDark,
   style: {
     ...githubDark.style,

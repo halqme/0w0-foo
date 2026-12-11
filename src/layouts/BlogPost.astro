@@ -267,20 +267,24 @@ const ogImage = `/ogp/${slug}.png`;
     font-size: var(--font-sizes-md);
   }
 
-  .toc {
+  .toc,
+  .post-content :global(.post-details) {
     interpolate-size: allow-keywords;
   }
 
-  .toc-chevron {
+  .toc-chevron,
+  .post-content :global(.details-chevron) {
     transition: transform var(--durations-fast) ease-out;
   }
 
-  .toc[open] > summary .toc-chevron {
+  .toc[open] > summary .toc-chevron,
+  .post-content :global(.post-details[open] > summary .details-chevron) {
     transform: rotate(90deg);
   }
 
   /* Native details hides the body immediately, so the height cannot ease closed. */
-  .toc::details-content {
+  .toc::details-content,
+  .post-content :global(.post-details)::details-content {
     height: 0;
     overflow: clip;
     transition:
@@ -288,11 +292,12 @@ const ogImage = `/ogp/${slug}.png`;
       content-visibility var(--durations-fast) allow-discrete;
   }
 
-  .toc[open]::details-content {
+  .toc[open]::details-content,
+  .post-content :global(.post-details[open])::details-content {
     height: auto;
   }
 
-  .post-content :global(blockquote) {
+  .post-content :global(blockquote:not(.not-prose)) {
     border: 0;
     border-inline-start: 2px solid var(--colors-muted);
     padding-inline-start: var(--spacing-4);
