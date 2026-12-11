@@ -20,12 +20,26 @@
   comments:
     - 言わずと知れたエージェント
 
+- id: antigravity
+  name: Antigravity
+  type: Coding Agent
+  url: https://antigravity.google
+  comments:
+    - Autoモードがイマイチなエージェント。日本語が上手い
+
 - id: pstack
   name: pstack
   type: Coding Herness
   url: https://x.com/poteto/article/2094457600259842065
   comments:
     - ハーネス作りに時間をかけるのはもったいない。
+
+- id: unstuck
+  name: unstuck
+  type: Coding Herness
+  url: https://github.com/halqme/plugins/tree/main/plugins/unstuck
+  comments:
+    - ハーネス作りに時間をかけるのはもったいないかもしれませんが、自分でやりたいこともあるのです。
 
 - id: cloudflare-workers
   name: Cloudflare Workers
@@ -40,13 +54,6 @@
   url: https://vivaldi.com
   comments:
     - パワフルでプライベートなブラウザ
-
-- id: yab
-  name: Yab
-  type: Browser
-  url: https://yetanotherbrowser.com
-  comments:
-    - Yet Another Browser。Arcの後継？
 
 - id: tinycast
   name: Tinycast
@@ -64,14 +71,14 @@
 
 - id: linear
   name: Linear
-  type: Issue Tracker
+  type: Documents
   url: https://linear.app
   comments:
     - AIと一緒にタスクを追跡するのに使っている。Linear Documentは神です。
 
 - id: things-3
   name: Things 3
-  type: Issue Tracker
+  type: ToDo
   url: https://culturedcode.com/things/
   comments:
     - Appleプラットフォーム最高のTodoリストアプリ。
