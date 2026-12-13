@@ -71,7 +71,7 @@ app.slide(
     pageNumber: false,
     transition: { name: "zoom", duration: 600 },
     notes:
-      "Hono Advent Calendar 2026 の14日目。\n\nこのスライド自体がHinoteで書かれていて、0w0.fooに静的サイトとして置いてある。`→` で進む。",
+      "Hono Advent Calendar 2026 の14日目。\n\nこのスライド自体が @hinotejs/core で書かれていて、0w0.fooに静的サイトとして置いてある。`→` で進む。",
   },
   <Center gap={4}>
     <p class="eyebrow">Hono Advent Calendar 2026 · 14日目</p>
@@ -89,7 +89,7 @@ app.slide(
   {
     title: "HTMLのスライドには、発表に使う道具が足りない",
     notes:
-      "LLMがHTMLのスライドを一発で出せるようになった。\n\nでも発表するのは人。発表者ビューやレーザーポインタ、ちょっとした修正のしやすさは、ポン出しのHTMLにはない。",
+      "LLMが1枚のHTMLとしてスライドを直接出せるようになった。\n\nでも実際にプレゼンをするのは人。発表者ビューやレーザーポインタ、複数ウィンドウの同期といった発表道具まで毎回安定して付いてくるとは限らない。",
   },
   <Row gap={5} align="center" class="grow">
     <div class="file">
@@ -107,7 +107,7 @@ app.slide(
         複数ウィンドウの同期
       </Step>
       <Step as="li" effect="left">
-        1枚だけ直したいときの直しやすさ
+        ベタ書きの1枚HTMLより直しやすい形
       </Step>
     </ul>
   </Row>,
@@ -117,7 +117,7 @@ app.slide(
   {
     title: "スライドを関数にすると、デッキはHonoアプリになる",
     notes:
-      "各スライドがJSXの関数。`Hinote` は `Hono` を継承したクラスで、`app.slide()` を呼ぶたびにルートが生える。",
+      "各スライドをJSXの関数にして、デッキ全体をHonoのSSRアプリとして扱う。`Hinote` は `Hono` を継承したクラスで、`app.slide()` を呼ぶたびにルートが生える。別ファイルへの分割・合成やasyncコンポーネントもそのまま書ける。",
   },
   <Row gap={5} align="start" class="grow">
     <Code
@@ -178,7 +178,7 @@ app.slide(
   {
     title: "ウィンドウ間の同期は、streamSSEとPOSTで書ける",
     notes:
-      "受信は `hono/streaming` の `streamSSE`、送信は普通のPOST。POSTは `hono/body-limit` と `hono/validator` を通してからハブに流す。\n\nハブはプロセス内のMap。",
+      "スライドがHonoサーバーとして動いているからこそ、厄介な複数ウィンドウ同期も `hono/streaming` の `streamSSE` と普通のPOSTで書ける。POSTは `bodyLimit` と `validator` を通してからプロセス内のMapハブに流す。",
   },
   <Row gap={5} align="start" class="grow">
     <Code
@@ -229,7 +229,7 @@ app.slide(
   {
     title: "静的に書き出すと、同期はBroadcastChannelに切り替わる",
     notes:
-      "`hinote build` の中身は `hono/ssg` の `toSSG`。SSGで書き出されるときは `isSSGContext(c)` が真になるので、サーバーのいらない `BroadcastChannel` に切り替える。\n\n同じルート定義のまま、サーバーと静的サイトで振る舞いが変わる。",
+      "サーバーを立てずに配りたいときは `hono/ssg` の `toSSG` で静的書き出しできる。SSGのときは `isSSGContext(c)` が真になるので、サーバーのいらない `BroadcastChannel` に切り替える。\n\n同じルート定義のまま、サーバーと静的サイトで同期方式が変わる。",
   },
   <Column gap={5} class="grow">
     <div class="scenes">
@@ -265,7 +265,7 @@ app.slide(
       </States>
     </div>
     <Code lang="ts" theme={codeTheme} class="code">{`
-      const sync = c.var.presenter
+      const sync = c.var.sync
         ? isSSGContext(c) ? "broadcast" : "server"
         : this.live ? "reload" : undefined;
     `}</Code>
@@ -277,7 +277,7 @@ app.slide(
     id: "reactions",
     title: "このページも静的サイトだけど、タブ同士はつながっている",
     notes:
-      "0w0.fooのこのデッキは `HINOTE_PRESENTER=1 hinote build` で書き出しているので、同じブラウザのタブ同士が `BroadcastChannel` で同期する。\n\nボタンは `hinote.send()` を呼ぶだけ。受け取る側は `hono/jsx/dom` とsignalで描いている。",
+      "0w0.fooのこのデッキは `hinote build --presenter`（または `HINOTE_PRESENTER=1 hinote build`）で書き出しているので、同じブラウザのタブ同士が `BroadcastChannel` で同期する。\n\nボタンは `hinote.send()` を呼ぶだけ。HTML全体をハイドレートせず、`hono/jsx/dom` とHono 5の `signal` で必要な要素へ後からマウントしている。",
   },
   <Row gap={5} align="start" class="grow">
     <Column gap={3} class="aside">
@@ -301,7 +301,7 @@ app.slide(
   {
     title: "前にミドルウェアを置けば、スライドにペイウォールが置ける",
     notes:
-      "スライドをめくるたびにそのルートへリクエストが飛ぶので、デッキの前に置いたミドルウェアが1枚ごとに走る。\n\nリポジトリの `examples/paywall` は、Cookieがないと2枚目以降を見せない。認証、アクセスログ、時間で公開、なども同じ形でできる。",
+      "スライドをめくるたびにそのルートへリクエストが飛ぶので、デッキの前に置いたHonoのミドルウェアが1枚ごとに走る。\n\nCookieがないと2枚目以降を見せないペイウォールや、認証、アクセスログ、時間での公開制御もそのまま書ける。",
   },
   <Row gap={5} align="start" class="grow">
     <Code lang="ts" theme={codeTheme} class="code" highlight={["all", "1-4"]}>{`
@@ -370,7 +370,8 @@ app.slide(
     class: "closing",
     pageNumber: false,
     transition: { name: "zoom", duration: 600 },
-    notes: "BunでもNodeでも動く。リポジトリはQRコードから。",
+    notes:
+      "発表者ツールから静的書き出し・アクセス制御・クライアントUIまで大半をHonoの機能に任せられた。BunでもNodeでも動く。リポジトリはQRコードから。",
   },
   <Row gap={8} align="center" justify="center" class="grow">
     <Column gap={4}>
