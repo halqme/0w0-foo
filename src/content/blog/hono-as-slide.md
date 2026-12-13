@@ -6,7 +6,7 @@ topics:
   - hono
   - presentation
 published: true
-published_at: 2026-12-14
+published_at: 2026-12-13
 ---
 
 このエントリは [Hono Advent Calendar 2026](https://qiita.com/advent-calendar/2026/hono) 14日目の記事です。
@@ -15,37 +15,25 @@ published_at: 2026-12-14
 
 @[tweet](https://x.com/__cp20__/status/2126968499117641902)
 
-LLMのおかげでものすごくわくわくするスライドが簡単に作れるようになりました。
+LLMのおかげで1枚のHTMLとしてスライドを直接生成できるようになりましたね。ちょっと前まではMarpやSlidevのようなMarkdownベースのフレームワークが主流でしたが、最近はHTMLをそのまま吐き出させるやり方が増えたと思います。それだけLLMがHTML生成でミスしなくなったのは喜ばしいことです。ただ、スライドを作るのはLLMでも、実際にプレゼンをするのは人です。HTMLにスライドの見た目が揃っていても、本番で使う発表者ツールまで毎回安定して付いてくるとは限りませんし、そこにわざわざこだわりたいかといえば、そんなはずはありません。
 
-ちょっと前まではMarpだったりSlidevだったり、Markdownベースのスライド作成フレームワークが多かったですが、最近はもうHTMLをそのまま吐き出させるのが一般的になりました。ClaudeのArtifactなんかもスライド一枚一枚はただのHTMLです。
-引用したしーぴーさんのスライドもHTMLですね。
+じゃあ自分で作ればいいんですよね、今の時代。オレオレスライドジェネレーターに求める要件を整理すると、発表道具を自前で押さえつつHTML並みの表現力を保つ形になります。
 
-これは明らかにLLMがその程度のHTML生成でミスすることが減ったと言うことでしょう。喜ばしいことです。
-一方で、LLMはそれでもいいかもしれませんが、プレゼンをするのはLLMじゃなくて人です。ポンだしHTMLにはスライドに必要なものが揃っていても、プレゼンに必要なものが常に含まれるとは限りません。
-たとえばスライドノートやレーザポインタみたいなちょっとした発表者ツールはあってほしいです。それに、ちょっとスライド修正したいな、みたいなときにビライチのHTMLから修正する気になれないです。
+- LLMが扱いやすい、HTML並みの自由な表現力
+- ちゃんとした発表者ツールがある
+  - スライドノートやレーザーポインタ
+  - 発表者画面と投影画面など、複数のウィンドウでスライドが同期している
+- ベタ書きの1枚HTMLよりは直しやすい
 
-じゃあ自分で作ればいいんですよね。今の時代。
-ここでオレオレスライドジェネレーターに求める要件を考えてみましょう。
+特に厄介なのが、発表者ツールの「複数ウィンドウの同期」です。いまのスライドフレームワークでも意外と揃っておらず、作るのも面倒そうですが、発表の現場には絶対ほしい機能です。~~じゃあパワポでいいやん。~~
 
-- スライドが編集しやすい
-- AIネイティブな表現力
-- 簡単な発表者ツールがある
-  - レーザーポインタとか
-  - 複数のウィンドウで表示しているスライドが同期していると良い
+マークダウンで生成する方法でも良いかもしれませんが、巨人が多すぎます。そこで発想を変えて、各スライドをJSXの関数にし、スライド全体（デッキ）をHonoのSSRアプリとして扱えば、これらの要件をひとつの仕組みで解決できそうな気ガします。HTMLレベルの表現力を保ちつつスライドごとに区切って扱えるので、LLMにも人にも見通しがよくなります。人の手でJSXのスライドを書く気にはなれませんが、LLMならまったく問題ありません。そしてJSXを返すSSRアプリとしてHonoで動かしてしまえば、厄介に見えた複数ウィンドウの同期もサーバー経由で素直に実装できるはずです。
 
-最後のが厄介ですね。なかなかいまのスライドフレームワークにはないですし面倒くさそうだけどあったら絶対嬉しい。~~じゃあパワポでいいやん。~~
-
-前2つは何かイケそうな気がします。ずばりJSXです。
-各スライドが関数になればいいんです！HTMLレベルの表現力とスライドごとのメリハリがユーザにもLLMにも分かりやすく扱える気がします。人の手でJSXでスライドとか書ける気がしませんが、LLMなら全く問題ないでしょう。
-
-JSXの配信と言えばやはりHono。`hono/jsx` でスライドが描けたらめっちゃ楽しそう！
-それで`hono/jsx`が使えるなら例の厄介な問題も解決できる気がします。要はスライドをただのSSRアプリとしてみてみようというわけです。
-
-というわけで作ってみました。 Hono製スライドフレームワーク、Hinoteです。
-
-この記事の要点も、Hinoteでスライドにしました。
+というわけで作ってみました。Hono製スライドフレームワーク、**Hinote** です。この記事の要点も、Hinote自身でスライドにしています。
 
 @[slides](/slides/hono-as-slide/ "なんと、Honoでつくるプレゼンテーション")
+
+コードはもう、ほぼHonoです。
 
 ```tsx
 import { Hinote } from "hinote";
@@ -74,19 +62,13 @@ app.slide(
 export default app;
 ```
 
-もうほぼHonoです。
-hinote cli はrolldownを内包し、 hinote dev deck.tsx でのスライドの立ち上げ、プレゼンタービューの表示などをサポートしますが、実際には bun runなどの他のバンドラ経由でもスライドの立ち上げは可能ですし、静的なスライドのみの公開を目的とするならば @hinotejs/core のみを依存として自前のバンドラを利用して自身のHonoアプリに `app.route("/", deck);` の形で登録して公開することも可能です。そのくらい単なるHonoの拡張でしかありません。Honoすげえ。
-
 https://github.com/halqme/hinote
 
-> [!DETAILS] バージョンについて……
-> この記事は、発表者ビュー（`presenter` / `HINOTE_PRESENTER`）とページ同期（`sync` / `HINOTE_SYNC`）が分かれた hinote に合わせています（npm の `0.8.1` 直後の main）。`@hinotejs/core` などへのパッケージ分割は 0.6.0 で公開されています。
+ここから先は、スライド1枚ごとにルートを生やす土台から、発表者ツールの同期・静的書き出し・アクセス制御・クライアントUIまでをHono本来の機能でどう実現したか、さらにLLM向けの設計やパッケージ構成を紹介していきます。
 
-以下、Hinoteの中身をざっと紹介しつつ、Honoのどこがすごいのかを語っていきます。
+## スライド1枚ごとにルートを生やす
 
-## 本当にただのHonoアプリ
-
-ガチです。Hinoteクラスは以下のようになっています。
+`Hinote` は `Hono` を継承したクラスになっており、`app.slide()` を呼ぶたびに各スライドと発表者ビューのルートが生えていきます。
 
 ```ts
 export class Hinote<E extends HinoteEnv = {}> extends Hono<E> {
@@ -95,16 +77,15 @@ export class Hinote<E extends HinoteEnv = {}> extends Hono<E> {
 }
 ```
 
-`Hinote` は `Hono` を継承したクラスです。`app.slide()` を呼ぶたびに、そのスライドのルートが生えていきます。
+生成されるルートはシンプルです。
 
-- `/1`, `/2`, `/3`, … がスライド
+- `/1`, `/2`, `/3`, … がスライド本体
 - `/presenter/1`, `/presenter/2`, … が発表者ビュー
 - `/` と `/presenter` は1枚目
 
-各ルートはそのスライド1枚分のHTMLだけを返します。
-ブラウザ側で次のスライドに進むと、ランタイムが次のスライドのルートを `fetch` して、View Transitionで差し替えます。
+各ルートは対応するスライドのHTMLを返します。ブラウザ側で次のスライドへ進むと、ランタイムがそのスライドのルートを `fetch` し、View Transitionで画面を差し替えます。
 
-`app.slide()` には別の `Hinote` を丸ごと渡すこともできます。
+デッキ自体がHonoアプリで中身が `hono/jsx` なので、別ファイルへの分割・合成からスタイル管理、非同期データ取得まで通常のWebアプリと同じ流儀で書けます。たとえば `app.slide()` には別の `Hinote` インスタンスを丸ごと渡せます。
 
 ```tsx
 const app = new Hinote({
@@ -119,64 +100,19 @@ app.slide(contents);
 export default app;
 ```
 
-`cover` や `code` はそれぞれ別ファイルで `new Hinote({ section: "Code" })` したデッキです。
-セクションごとにファイルを分けて、最後に親で並べるだけ。これ、`app.route()` でサブアプリを生やすのとほぼ同じ感覚です。
+`cover` や `contents` はそれぞれ別ファイルで `new Hinote({ section: "Contents" })` のように作ったデッキです。セクションごとにファイルを分けて親で並べるだけなので、`app.route()` でサブアプリを生やすのとほぼ同じ感覚で扱えます。CSS Cascade Layerを使っているため、テーマやトランジション、CSSもネストしたデッキ単位で上書きできます。さらにスライド本体は `hono/jsx` そのものなので、asyncな関数を書いてファイルを読んだりAPIを叩いたりした結果をそのままスライドに埋め込めます。
 
-CSS Cascade Layerのおかげで、テーマやトランジション、CSSもネストしたデッキ単位で設定でき、スライドごとのカスタマイズが効くようにできています。
+## 複数ウィンドウの同期は `streamSSE` と POST で書く
 
-スライドの本体は `hono/jsx` のJSXそのものなので、asyncな関数も書けます。
-ファイルを読んだり、APIを叩いたりした結果をそのままスライドにできます。
+最初に厄介だと言っていた複数ウィンドウ間の同期も、スライドがHonoサーバーとして動いているからこそ、SSEとPOSTというシンプルな組み合わせで実装できました。発表者ビューでスライドをめくったら観客側も進んでほしいし、レーザーポインタも映ってほしいところです。最初はBroadcast Channel APIやWebSocketを考えましたが、Honoらしく書ける形に落ち着きました。
 
-## 例の厄介な要件も、Honoでいける
+受信は `hono/streaming` の `streamSSE`、送信は `bodyLimit` と `validator` を通した普通のPOSTです。`c.var.sync` は同期モードが有効かどうか、`this.live` は開発時のライブリロード用フラグを見ています。裏側のハブ自体はプロセス内の `Map` で、接続中のページを覚えて送り主以外に配るだけです。
 
-さて、最初に「厄介」と言っていた、複数ウィンドウの同期です。
-発表者ビューでスライドを送ったら観客側も進んでほしいし、レーザーポインタも映ってほしい。
+ページ側は `EventSource` で購読し、操作が起きたら `fetch` でPOSTするだけで、スライドの位置や段階表示（ステップ）、レーザーポインタがすべてのウィンドウで揃います。ハブは `globalThis` に置いているため、`bun --hot` や `hinote dev` でのホットリロード時も接続を保ったまま開発できます。
 
-普通に考えればBroadcast Channel APIで同じブラウザ内で動かすか、WebSocketとかかなと思ったんですが、もっとHonoらしくできました。
+## 静的なスライドとしても書き出せる
 
-```ts
-this.get("/_hinote/events", disableSSG(), (c) => {
-  if (!c.var.sync && !this.live) return c.notFound();
-  const id = c.req.query("id") ?? crypto.randomUUID();
-  const channel = c.req.query("channel") ?? "";
-  return streamSSE(c, async (stream) => {
-    const disconnect = syncHub().connect(channel, id, (message) => {
-      void stream.writeSSE({ data: JSON.stringify(message) });
-    });
-    stream.onAbort(disconnect);
-    // ...
-  });
-});
-
-this.post(
-  "/_hinote/sync",
-  (c, next) => (c.var.sync ? next() : c.notFound()),
-  bodyLimit({ maxSize: MAX_MESSAGE_BYTES, onError: (c) => c.body(null, 413) }),
-  validator("json", (body: unknown, c) =>
-    isSyncPost(body) ? body : c.body(null, 400),
-  ),
-  (c) => {
-    const { channel, from, message } = c.req.valid("json");
-    syncHub().broadcast(channel, message, from);
-    return c.body(null, 204);
-  },
-);
-```
-
-受信は `hono/streaming` の `streamSSE`、送信は普通のPOST。
-POSTのほうは `hono/body-limit` でサイズを絞って、`hono/validator` で形をチェックしてからハブに流しています。
-ハブ自体はプロセス内のMapで、ページを接続順に覚えておいて送り主以外に配るだけです。
-
-発表者ビュー（ノートや `/presenter`）とページ同士の追従は別スイッチです。前者は `presenter()` / `HINOTE_PRESENTER=1`、後者は `sync()` / `HINOTE_SYNC=1` で、ルートはそれぞれ `c.var.presenter` と `c.var.sync` を見ます。ホスト側でノートだけ認証の後ろ、聴衆は追従だけ、といった組み合わせが取れます。
-
-ページ側は `EventSource` で購読して、操作したら `fetch` でPOSTするだけ。これでスライドの位置、ステップ、レーザーポインタが全部のウィンドウで揃います。
-`hinote dev` は localhost では両方を立てるので、`/presenter` にタイマー、時計、次のスライドのプレビュー、スライドノート、レーザーポインタが並んだ発表者ビューが出ます。欲しかったやつです。
-
-ちなみにハブは `globalThis` に置いてあります。`bun --hot` や `hinote dev` でデッキが評価し直されても、開いているページに「リロードして」と伝えられるようにするためです。デッキを保存したら開いているスライドが勝手に更新されます。
-
-## 静的なスライドとしても出力したい！
-
-静的サイトとして書き出す `hinote build` の中身はこうです。
+ただし、スライドはサーバーを立てずに静的サイトとして配りたい場面も多いはずです。くりかえしますが、HinoteはデッキがそのままHonoアプリなので、`hono/ssg` を使うだけで全スライドを静的HTMLとして書き出せます。
 
 ```ts
 const app = new Hono();
@@ -184,10 +120,9 @@ app.route("/", deck);
 const result = await toSSG(app, { mkdir, writeFile }, { dir: outDir });
 ```
 
-デッキがHonoアプリなので、`hono/ssg` をつかえば全ルートを叩いて `1.html`, `2.html`, … を書き出してくれます。`document: { trailingSlash: true }` にすると、ルートが `/2/` になるので `2/index.html` で書き出されます。ファイルの形を決めているのも `hono/ssg` です。
-SSEのルートみたいにSSR特有のものはもちろん `disableSSG()` で除外しています。この作法も完全にHonoのままです。
+`hinote build` の中身はほぼこれだけです。`toSSG` が全ルートを叩いて `1.html`, `2.html`, … を書き出してくれます。`document: { trailingSlash: true }` にすればルートが `/2/` になり、`2/index.html` として出力されます。SSEのルートなどサーバー専用のエンドポイントは `disableSSG()` で除外するだけなので、この作法も完全にHonoのままです。なお、配布用に全スライドを1枚のHTMLへまとめたい場合は `hinote build --single` も用意しています。
 
-さらに、ハンドラの中で `isSSGContext(c)` を見て、SSGで書き出されるときは同期の方式を `BroadcastChannel` に切り替えています。静的ホストにはSSEを担ってくれるサーバーがいないので、同じブラウザのウィンドウ同士で直接やり取りしてもらえばいいですね。
+さらにハンドラ内で `isSSGContext(c)` を判別すれば、同じルート定義のまま実行環境に応じて同期方式も自動で切り替えられます。
 
 ```ts
 const sync: Sync | undefined = c.var.sync
@@ -199,19 +134,15 @@ const sync: Sync | undefined = c.var.sync
     : undefined;
 ```
 
-同じルート定義から、サーバーで動かすときと静的に書き出すときで振る舞いを変えられる。
-発表者ビューのページは `hinote build --presenter`（または `HINOTE_PRESENTER=1 hinote build`）のときだけ作られます。静的ホストには SSE の相手がいないので、その書き出しでは追従も一緒にオンになり、同じブラウザのタブ同士が `BroadcastChannel` で同期します。上のスライドもこうして書き出しています。
+静的ホストにはSSEを中継するサーバーがいないため、SSGで書き出されるときだけ同期の仕組みをブラウザ標準の `BroadcastChannel` に切り替えます。発表者ビュー付きの静的出力（`hinote build --presenter` または `HINOTE_PRESENTER=1 hinote build`）を行うとこの同期も有効になり、同じブラウザ内のタブやウィンドウ同士でスライド遷移やリアクションが直接同期します。この記事の上部に埋め込んだスライドもこの方法で書き出しています。
 
 ![ピクチャーインピクチャーで開いたスライドと記事に埋め込んだスライドが、同じ7枚目を表示している。片方で押したリアクションの炎の絵文字が、両方のウィンドウに飛んでいる。](./assets/60EC59D5-61C3-4FDB-8E48-099A3F5FF2FA.png)
 
-ほかにも `hinote build --single` で全スライド入りのHTML1枚にもできます。
-
 ## スライドごとにミドルウェアが効く
 
-ここが個人的に一番おもしろいところです。
+逆に「スライドをめくるたびにルートへリクエストが飛ぶ」というSSRならではの構造を活かせば、Honoのミドルウェアでスライド1枚ごとのアクセス制御まで実現できます。個人的にここが一番おもしろいところです。
 
-スライドをめくるたびにそのスライドのルートへリクエストが飛ぶので、デッキの前に置いたHonoのミドルウェアが1枚ごとに走ります。
-リポジトリの `examples/paywall` は、Cookieがないと2枚目以降を見せないデモです。
+これはCookieがないと2枚目以降を見せないスライドです。
 
 ```ts
 import { Hono } from "hono";
@@ -237,50 +168,11 @@ app.use("/:slide{[0-9]+}", async (c, next) => {
 app.route("/", deck);
 ```
 
-画期的ですね。スライドにペイウォールを置ける時代です。
-アクセスログを取る、認証をかける、特定のスライドだけ時間で公開する、みたいなこともできそうです。
+デッキの前に普通のHonoミドルウェアを1つ置くだけで、スライドにペイウォールを張れます。同じ仕組みで、アクセスログを取る、認証をかける、特定のスライドだけ時間で公開するといった制御もそのまま書けます。
 
-## LLMに書かせる前提のつくり
+## クライアント側の動きは `hono/jsx/dom` で後からマウントする
 
-最初の要件の「AIネイティブな表現力」について。
-
-スライドが関数なので、LLMはReactのコンポーネントを書くのと同じ感覚でスライドを書けます。とはいえLLMも書き間違えるので、エラーには「どう直せばいいか」まで書くようにしました。
-
-```ts
-throw new HinoteError(".slide() got options and no body.", {
-  code: "slide-shape",
-  hint: 'Put the body after the options: app.slide({ title: "Results" }, <h1>Results</h1>).',
-});
-```
-
-オプション名をtypoしたときは、近い名前をdid you meanで出します。
-`hinote check` を走らせると、全スライドの問題がエラーコードとヒント付きで並びます。エージェントはそれを読んで自分で直してくれます。
-
-使い方のガイドもパッケージに同梱していて、`hinote skills get core` で出せます。エージェントに「まずこれ読んで」と渡しておけばOKです。
-
-## コンポーネント
-
-コード、数式、図、チャート、アイコン、QRコードは別パッケージに分けてあります。これらは
-ぶっちゃけただのHonoアプリなのでセルフで依存を追加すれば良いんですが、あれば便利だと思うので作っています。
-
-- `@hinotejs/code`：シンタックスハイライト。ステップごとに行を強調できる
-- `@hinotejs/katex`：LaTeXをMathMLに
-- `@hinotejs/d2`、`@hinotejs/mermaid`：図をSVGに
-- `@hinotejs/chart`：TanStack Chartsのチャートをステップごとに描く
-- `@hinotejs/icon`：Iconifyのアイコン
-- `@hinotejs/qr`：QRコード
-
-```tsx
-import { Math } from "@hinotejs/katex";
-
-app.slide(<Math tex="\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}" />);
-```
-
-中身はだいたい、スライドのレンダリング中にSVGやHTMLを作って、`hono/html` の `raw` で埋め込むだけのコンポーネントです。
-
-## ハイドレーション
-
-ブラウザで動かしたいものは `*.client.tsx` にクライアントモジュールとして書いて、スライドに `<Script module={...} />` で載せます。
+ここまで見てきた通り基本はサーバーでHTMLを返す構成ですが、スライドの中でインタラクティブに動かしたい部分だけは、HTML全体をハイドレートせず `hono/jsx/dom` で必要な要素へ後からマウントします。ブラウザで動かしたい処理は `*.client.tsx` にクライアントモジュールとして書き、スライド側のJSXから `<Script module={...} />` で読み込みます。
 
 ```tsx
 // components/poll.client.tsx
@@ -301,15 +193,46 @@ export default clientModule(import.meta.url, (hinote) => {
 });
 ```
 
-厳密にはサーバーで描いたHTMLをハイドレートするのではなく、スライドの中の要素に後からマウントする形です。
-サーバーはこのモジュールを読み込んでURLを知るだけで、`setup` はそのモジュールを使う最初のスライドが表示されたときに、ページ内で1回だけ走ります。バンドルはCLIがRolldownでやってくれます。
+サーバー側はこのモジュールを読み込んでURLを知るだけで、`clientModule` に渡した初期化コールバックは、そのモジュールを使う最初のスライドが表示されたときにページ内で1回だけ走ります。`hinote.send()` / `hinote.on()` は先ほどのウィンドウ同期の仕組みにそのまま乗るため、ボタンを押したイベントも開いている全ウィンドウへ届きます。クライアント側も `hono/jsx/dom` で書けるうえ、Hono 5依存なので最新の `signal` もそのまま使えます。
 
-こっちは `hono/jsx/dom` で書けます。状態は `hono/jsx/signal` のsignalに置けば、変わったところだけ描き直されます。サーバーもブラウザもHonoのJSXで書けるのはガチで嬉しいですね。
+## LLMに書かせる前提のつくり
+
+Honoの機能でスライド基盤ができたところで、実際にLLMへJSXのスライドを書かせるための仕組みも整えています。スライドが関数なのでLLMはReactコンポーネントを書く感覚で書けますが、当然ミスもします。そこで、書き間違いを自律的に直せるようエラー自体に「どう直せばいいか」の修正ヒントを持たせました。
+
+```ts
+throw new HinoteError(".slide() got options and no body.", {
+  code: "slide-shape",
+  hint: 'Put the body after the options: app.slide({ title: "Results" }, <h1>Results</h1>).',
+});
+```
+
+人間向けに、オプション名をtypoしたときは、近い名前を did you mean で提示します。
+また、`hinote check` を走らせれば全スライドの問題がエラーコードとヒント付きで並ぶため、コーディングエージェントはそれを読んで自分で修正できます。使い方のガイドもパッケージに同梱しており、`hinote skills get core` で取り出せるので、エージェントに「まずこれ読んで」と渡しておけばOKです。
+
+## 別パッケージの部品と、Honoアプリとして組み込める軽さ
+
+コードや数式などよく使う表現部品は別パッケージに分離し、フレームワーク本体自体は既存のHonoアプリへそのまま組み込める軽さを保っています。ただのHonoアプリなので都度自作しても構いませんが、あれば便利な部品を以下のように切り出しました。
+
+- `@hinotejs/code`：シンタックスハイライト。ステップごとに行を強調できる
+- `@hinotejs/katex`：LaTeXをMathMLに
+- `@hinotejs/d2`、`@hinotejs/mermaid`：図をSVGに
+- `@hinotejs/chart`：TanStack Charts。アニメーション付き
+- `@hinotejs/icon`：Iconifyのアイコン
+- `@hinotejs/qr`：QRコード
+
+```tsx
+import { Math } from "@hinotejs/katex";
+
+app.slide(<Math tex="\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}" />);
+```
+
+中身はだいたい、スライドのレンダリング中にSVGやHTMLを作って `hono/html` の `raw` で埋め込むだけのコンポーネントです。
+
+本体側も同様に最小限の構成を保っています。`hinote` CLI は rolldown を内包して `hinote dev deck.tsx` での起動や発表者ビュー表示を面倒見ますが、`bun run` など別のランタイム・バンドラ経由でも動かせます。静的なスライドの公開だけなら `@hinotejs/core` のみに依存し、自前のHonoアプリへ `app.route("/", deck)` と登録して公開することもできます。このブログに埋め込んだスライドもcoreを用いています。こちらでも手直ししました。大量のスライドについても直してください。そのくらい単なるHonoの拡張でしかありません。
 
 ## おわりに
 
-スライドの1枚1枚がHonoのルートで、デッキがHonoのアプリ。そう割り切ったら、発表者ツールも静的書き出しもスライドごとのアクセス制御も、Honoの機能でほとんど書けました。
-自分で書いたのは、スライドを並べてルートを生やす部分と、ブラウザでスライドをめくる部分くらいです。Honoすげえ。
+このように発表者ツールから静的書き出し・アクセス制御・クライアントUIまで大半をHonoの機能に任せられたため、自分(というかLLM)で書いた部分はスライドを並べてルートを生やす部分と、ブラウザでめくる部分くらいに収まりました。Honoすげえ。
 
 BunでもNodeでも試せます。
 
@@ -319,6 +242,6 @@ cd my-talk
 bunx hinote dev
 ```
 
-Slidev、Marp、hono-decksとのインストールやビルド時間の比較は[ベンチマークのレポート](https://halqme.github.io/hinote/)に置いています。
+Slidev、Marp、同じくHono製のhono-decksとのインストールサイズやビルド時間の比較は[ベンチマークのレポート](https://halqme.github.io/hinote/)に置いています。
 
 ぜひ次のLTはHonoで作ってみてください。

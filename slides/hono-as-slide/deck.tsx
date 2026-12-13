@@ -13,7 +13,7 @@ import {
   Script,
   States,
   Step,
-} from "hinote";
+} from "@hinotejs/core";
 
 import { codeTheme } from "../../src/plugins/highlight.ts";
 import { theme } from "../theme.ts";

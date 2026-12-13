@@ -1,5 +1,5 @@
 /** @jsxImportSource hono/jsx/dom */
-import { clientModule, renderInto } from "hinote";
+import { clientModule, renderInto } from "@hinotejs/core";
 import { signal } from "hono/jsx/signal";
 
 type Request = {
