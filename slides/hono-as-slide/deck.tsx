@@ -17,6 +17,7 @@ import {
 
 import { codeTheme } from "../../src/plugins/highlight.ts";
 import { theme } from "../theme.ts";
+import { fetchBenchmark } from "./benchmark.ts";
 import reactions from "./components/reactions.client.tsx";
 import requestLog from "./components/request-log.client.tsx";
 import style from "./style.css" with { type: "text" };
@@ -330,25 +331,25 @@ app.slide(
   </Row>,
 );
 
-const packages = [
-  { tool: "hinote", packages: 13 },
-  { tool: "hono-decks", packages: 161 },
-  { tool: "Marp", packages: 155 },
-  { tool: "Slidev", packages: 640 },
-];
+const benchmark = await fetchBenchmark();
+const packages = benchmark.tools;
+const [hinoteRow] = packages;
+const slidevRow = packages.at(-1)!;
 const packageChart = (count: number) =>
   bars(packages.slice(0, count), {
     x: "tool",
     y: "packages",
-    domain: [0, 700],
+    domain: [
+      0,
+      Math.ceil(Math.max(...packages.map((row) => row.packages)) / 100) * 100,
+    ],
     yLabel: "インストールされるパッケージ数",
   });
 
 app.slide(
   {
-    title: "インストールされるのは13パッケージ。Slidevの50分の1",
-    notes:
-      "Bunで空のキャッシュからインストールしたときのパッケージ数。2026-12-01の計測で、hinoteはmain（351f059）。\n\nビルドは hinote 0.33秒、hono-decks と Marp 0.55秒、Slidev 3.91秒。",
+    title: `インストールされるのは${hinoteRow.packages}パッケージ。Slidevの${Math.round(slidevRow.packages / hinoteRow.packages / 10) * 10}分の1`,
+    notes: `コードや数式などの表現部品は別パッケージに分け、コア自体は \`@hinotejs/core\` だけで既存Honoアプリへ組み込める軽さを保っている。\n\nBunで空のキャッシュからインストールしたときのパッケージ数（${benchmark.measuredOn}計測、hinoteは${hinoteRow.version}）。ビルドは ${packages.map((row) => `${row.tool} ${row.buildSeconds}秒`).join("、")}。`,
   },
   <Column gap={3} class="grow">
     <Chart
@@ -357,7 +358,7 @@ app.slide(
       height={600}
     />
     <p class="muted small">
-      Bunで空のキャッシュからインストール · 2026-12-01 計測 ·
+      Bunで空のキャッシュからインストール · {benchmark.measuredOn} 計測 ·
       halqme.github.io/hinote
     </p>
   </Column>,
