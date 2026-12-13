@@ -1,9 +1,9 @@
 import type { AstroIntegration } from "astro";
-import { build, type BuildFile } from "hinote/build";
 import { relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { deckFile, deckNames, slidesRoot } from "../../slides/decks";
+import { buildDeck, type BuildFile } from "./slides-build";
 
 // Decks that also get presenter pages. Anyone can open them and read the
 // notes, so list a deck here only when its notes may be public.
@@ -23,7 +23,7 @@ const contentTypes: Record<string, string> = {
 const options = (name: string) => ({ presenter: withPresenter.has(name) });
 
 // Each slides/<name>/deck.tsx is served at /slides/<name>/. `astro build`
-// writes it to dist/slides/<name>/ with hinote's build(); `astro dev` serves
+// writes it to dist/slides/<name>/ with buildDeck(); `astro dev` serves
 // the same build from memory, so a deck looks the same in both.
 export function slides(): AstroIntegration {
   return {
@@ -33,11 +33,8 @@ export function slides(): AstroIntegration {
         const decks = new Map<string, Map<string, BuildFile>>();
         const rebuild = async (name: string) => {
           try {
-            const result = await build(deckFile(name), options(name));
-            decks.set(
-              name,
-              new Map(result.files.map((file) => [file.path, file])),
-            );
+            const files = await buildDeck(deckFile(name), options(name));
+            decks.set(name, new Map(files.map((file) => [file.path, file])));
           } catch (error) {
             logger.error(`slides/${name}: ${String(error)}`);
           }
@@ -95,11 +92,11 @@ export function slides(): AstroIntegration {
       "astro:build:done": async ({ dir, logger }) => {
         for (const name of deckNames()) {
           const outDir = fileURLToPath(new URL(`slides/${name}/`, dir));
-          const result = await build(deckFile(name), {
+          const files = await buildDeck(deckFile(name), {
             ...options(name),
             outDir,
           });
-          logger.info(`slides/${name}: ${result.files.length} files`);
+          logger.info(`slides/${name}: ${files.length} files`);
         }
       },
     },
