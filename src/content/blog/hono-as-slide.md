@@ -80,7 +80,7 @@ hinote cli はrolldownを内包し、 hinote dev deck.tsx でのスライドの�
 https://github.com/halqme/hinote
 
 > [!DETAILS] バージョンについて……
-> この記事は npm の `hinote@0.8.1` に合わせています。`@hinotejs/core` などへのパッケージ分割は 0.6.0 で公開されています。
+> この記事は、発表者ビュー（`presenter` / `HINOTE_PRESENTER`）とページ同期（`sync` / `HINOTE_SYNC`）が分かれた hinote に合わせています（npm の `0.8.1` 直後の main）。`@hinotejs/core` などへのパッケージ分割は 0.6.0 で公開されています。
 
 以下、Hinoteの中身をざっと紹介しつつ、Honoのどこがすごいのかを語っていきます。
 
@@ -136,7 +136,7 @@ CSS Cascade Layerのおかげで、テーマやトランジション、CSSもネ
 
 ```ts
 this.get("/_hinote/events", disableSSG(), (c) => {
-  if (!c.var.presenter && !this.live) return c.notFound();
+  if (!c.var.sync && !this.live) return c.notFound();
   const id = c.req.query("id") ?? crypto.randomUUID();
   const channel = c.req.query("channel") ?? "";
   return streamSSE(c, async (stream) => {
@@ -150,7 +150,7 @@ this.get("/_hinote/events", disableSSG(), (c) => {
 
 this.post(
   "/_hinote/sync",
-  (c, next) => (c.var.presenter ? next() : c.notFound()),
+  (c, next) => (c.var.sync ? next() : c.notFound()),
   bodyLimit({ maxSize: MAX_MESSAGE_BYTES, onError: (c) => c.body(null, 413) }),
   validator("json", (body: unknown, c) =>
     isSyncPost(body) ? body : c.body(null, 400),
@@ -167,8 +167,10 @@ this.post(
 POSTのほうは `hono/body-limit` でサイズを絞って、`hono/validator` で形をチェックしてからハブに流しています。
 ハブ自体はプロセス内のMapで、ページを接続順に覚えておいて送り主以外に配るだけです。
 
+発表者ビュー（ノートや `/presenter`）とページ同士の追従は別スイッチです。前者は `presenter()` / `HINOTE_PRESENTER=1`、後者は `sync()` / `HINOTE_SYNC=1` で、ルートはそれぞれ `c.var.presenter` と `c.var.sync` を見ます。ホスト側でノートだけ認証の後ろ、聴衆は追従だけ、といった組み合わせが取れます。
+
 ページ側は `EventSource` で購読して、操作したら `fetch` でPOSTするだけ。これでスライドの位置、ステップ、レーザーポインタが全部のウィンドウで揃います。
-`hinote dev` で開くと、`/presenter` にタイマー、時計、次のスライドのプレビュー、スライドノート、レーザーポインタが並んだ発表者ビューが出ます。欲しかったやつです。
+`hinote dev` は localhost では両方を立てるので、`/presenter` にタイマー、時計、次のスライドのプレビュー、スライドノート、レーザーポインタが並んだ発表者ビューが出ます。欲しかったやつです。
 
 ちなみにハブは `globalThis` に置いてあります。`bun --hot` や `hinote dev` でデッキが評価し直されても、開いているページに「リロードして」と伝えられるようにするためです。デッキを保存したら開いているスライドが勝手に更新されます。
 
@@ -188,7 +190,7 @@ SSEのルートみたいにSSR特有のものはもちろん `disableSSG()` で�
 さらに、ハンドラの中で `isSSGContext(c)` を見て、SSGで書き出されるときは同期の方式を `BroadcastChannel` に切り替えています。静的ホストにはSSEを担ってくれるサーバーがいないので、同じブラウザのウィンドウ同士で直接やり取りしてもらえばいいですね。
 
 ```ts
-const sync: Sync | undefined = c.var.presenter
+const sync: Sync | undefined = c.var.sync
   ? isSSGContext(c)
     ? "broadcast"
     : "server"
@@ -198,7 +200,7 @@ const sync: Sync | undefined = c.var.presenter
 ```
 
 同じルート定義から、サーバーで動かすときと静的に書き出すときで振る舞いを変えられる。
-発表者ビューのページは `HINOTE_PRESENTER=1 hinote build` のように環境変数を付けて書き出したときだけ作られます。上のスライドもこうして書き出しているので、同じブラウザで開いたタブ同士が同期します。
+発表者ビューのページは `hinote build --presenter`（または `HINOTE_PRESENTER=1 hinote build`）のときだけ作られます。静的ホストには SSE の相手がいないので、その書き出しでは追従も一緒にオンになり、同じブラウザのタブ同士が `BroadcastChannel` で同期します。上のスライドもこうして書き出しています。
 
 ![ピクチャーインピクチャーで開いたスライドと記事に埋め込んだスライドが、同じ7枚目を表示している。片方で押したリアクションの炎の絵文字が、両方のウィンドウに飛んでいる。](./assets/60EC59D5-61C3-4FDB-8E48-099A3F5FF2FA.png)
 
