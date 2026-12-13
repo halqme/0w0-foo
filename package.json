@@ -20,39 +20,39 @@
     "test:watch": "vp test watch"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/mdx": "^8.1.6",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/sitemap": "^3.7.8",
     "@hinotejs/chart": "^0.8.1",
     "@hinotejs/code": "^0.8.1",
     "@hinotejs/core": "^0.8.1",
     "@hinotejs/qr": "^0.8.1",
-    "@pierre/highlights": "^0.6.0",
+    "@pierre/highlights": "^0.7.0",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.5.0",
-    "hono": "^5.0.0",
-    "open-graph-scraper": "^6.13.0",
-    "satori": "^0.64.3",
+    "astro": "^7.5.1",
+    "hono": "^5.0.2",
+    "open-graph-scraper": "^6.14.0",
+    "satori": "^0.65.0",
     "satteri": "^0.11.7",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@pandacss/dev": "^2.6.0",
-    "@pandacss/preset-base": "^2.6.0",
-    "@pandacss/preset-panda": "^2.6.0",
-    "@pandacss/vite": "^2.6.0",
+    "@pandacss/dev": "^2.7.0",
+    "@pandacss/preset-base": "^2.7.0",
+    "@pandacss/preset-panda": "^2.7.0",
+    "@pandacss/vite": "^2.7.0",
     "@types/hast": "^3.0.5",
-    "cf": "1.0.0-rc.7",
-    "prettier": "^3.10.1",
+    "cf": "1.1.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "vite-plus": "1.9.0",
-    "wrangler": "^4.170.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0",
+    "wrangler": "^4.173.1"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
   },
   "packageManager": "bun@1.4.5"
 }
