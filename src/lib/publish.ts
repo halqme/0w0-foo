@@ -89,7 +89,7 @@ export function duePostIds(
       ),
     )
     .map((post) => post.id)
-    .sort();
+    .toSorted();
 }
 
 export function missingLiveIds(
@@ -97,7 +97,7 @@ export function missingLiveIds(
   liveIds: readonly string[],
 ): string[] {
   const live = new Set(liveIds);
-  return dueIds.filter((id) => !live.has(id)).sort();
+  return dueIds.filter((id) => !live.has(id)).toSorted();
 }
 
 export async function readLiveIds(response: Response): Promise<string[]> {

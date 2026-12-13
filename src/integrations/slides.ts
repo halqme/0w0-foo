@@ -55,7 +55,10 @@ export function slides(): AstroIntegration {
           const url = new URL(req.url ?? "/", "http://localhost");
           const match = /^\/slides\/([a-z0-9-]+)(\/.*)?$/.exec(url.pathname);
           const files = match ? decks.get(match[1]) : undefined;
-          if (!match || !files) return next();
+          if (!match || !files) {
+            next();
+            return;
+          }
           // The deck root needs its slash: slide links are relative to it.
           if (!match[2]) {
             res.statusCode = 301;
@@ -78,7 +81,8 @@ export function slides(): AstroIntegration {
               res.end();
               return;
             }
-            return next();
+            next();
+            return;
           }
           const extension = file.path.split(".").at(-1) ?? "";
           res.setHeader(
